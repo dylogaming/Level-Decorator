@@ -37,7 +37,7 @@ function build(fig) {
     b.style.width = ((x2 - x1) / size[0]) * 100 + "%";
     b.style.height = ((y2 - y1) / size[1]) * 100 + "%";
     const n = legend.indexOf(id);
-    if (n >= 0) b.innerHTML = `<span class="num">${n + 1}</span>`;
+    if (n >= 0) { const num = document.createElement("span"); num.className = "num"; num.textContent = n + 1; b.appendChild(num); }
     b.setAttribute("aria-label", id);
     stage.appendChild(b);
   }
@@ -60,7 +60,10 @@ function flash(el) {
 document.querySelectorAll(".fig[data-fig]").forEach(build);
 document.querySelectorAll(".legend [data-box]").forEach((li) => {
   const n = [...li.closest(".legend").querySelectorAll("[data-box]")].indexOf(li) + 1;
-  li.innerHTML = `<span class="num">${n}</span><span>${li.innerHTML}</span>`;
+  const num = document.createElement("span"), body = document.createElement("span");
+  num.className = "num"; num.textContent = n;
+  body.append(...li.childNodes);
+  li.append(num, body);
 });
 
 document.addEventListener("mouseover", (e) => {

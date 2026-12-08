@@ -33,7 +33,6 @@ kbd { font: 600 .78em var(--mono); background: #1c1f24; border: 1px solid #34384
 .side-toggle { display: none; }
 .nav, .nav ul { list-style: none; }
 .nav a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: .93rem; font-weight: 500; border-left: 2px solid transparent; }
-.nav ul a { padding-left: 26px; font-size: .86rem; }
 .nav a:hover { color: var(--ink); background: rgba(255, 255, 255, .03); }
 .nav a.active { color: var(--ink); background: var(--green-dim); border-left-color: var(--green); }
 
