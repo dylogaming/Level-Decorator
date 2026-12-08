@@ -10,7 +10,7 @@ const BOXES = {
   meshes: [534, 389, 893, 751],
 };
 const FIGS = {
-  run: { size: [1000, 660], boxes: { euw: [356, 485, 462, 590], runitem: [412, 56, 756, 78] } },
+  run: { size: [1000, 448], boxes: { euw: [524, 110, 639, 293], runitem: [640, 148, 985, 171] } },
   panel: ["views", "actor", "asset", "tiles", "pgear", "outliner", "meshes"],
 };
 
@@ -50,6 +50,8 @@ function hot(scope, id, on) {
 }
 
 function flash(el) {
+  // list beside the picture: always on screen and already lit by the hover, so no flash
+  if (el.closest(".figside .legend")) return;
   el.classList.remove("flash");
   void el.offsetWidth;
   el.classList.add("flash");
@@ -57,7 +59,7 @@ function flash(el) {
 
 document.querySelectorAll(".fig[data-fig]").forEach(build);
 document.querySelectorAll(".legend [data-box]").forEach((li) => {
-  const n = [...li.parentElement.children].indexOf(li) + 1;
+  const n = [...li.closest(".legend").querySelectorAll("[data-box]")].indexOf(li) + 1;
   li.innerHTML = `<span class="num">${n}</span><span>${li.innerHTML}</span>`;
 });
 
@@ -70,17 +72,20 @@ document.addEventListener("mouseover", (e) => {
   t.addEventListener("mouseleave", () => hot(scope, id, false), { once: true });
 });
 
+// Scroll only when the partner is off screen (list beside the picture: never)
+const inView = (el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
+
 document.addEventListener("click", (e) => {
   const bx = e.target.closest(".bx");
   if (bx) {
     const txt = scopeOf(bx).querySelector(`[data-box="${bx.dataset.id}"]`);
-    if (txt) { txt.scrollIntoView({ behavior: "smooth", block: "center" }); flash(txt); }
+    if (txt) { if (!inView(txt)) txt.scrollIntoView({ behavior: "smooth", block: "center" }); flash(txt); }
     return;
   }
   const mk = e.target.closest("[data-box]");
   if (mk) {
     const box = scopeOf(mk).querySelector(`.bx[data-id="${mk.dataset.box}"]`);
-    if (box) { box.closest(".fig").scrollIntoView({ behavior: "smooth", block: "center" }); flash(box); }
+    if (box) { if (!inView(box)) box.closest(".fig").scrollIntoView({ behavior: "smooth", block: "center" }); flash(box); }
   }
 });
 

@@ -25,7 +25,7 @@
     <ul class="nav">
       <li><a href="#overview">Overview</a></li>
       <li><a href="#setup">Setup</a>
-        <ul><li><a href="#setup-plugins">1. Plugins</a></li><li><a href="#setup-run">2. Open the panel</a></li><li><a href="#setup-build">3. Build</a></li></ul></li>
+        <ul><li><a href="#setup-plugins"><span>1</span>. Plugins</a></li><li><a href="#setup-run"><span>2</span>. Open the panel</a></li><li><a href="#setup-build"><span>3</span>. Build</a></li></ul></li>
       <li><a href="#interface">Interface</a></li>
       <li><a href="#controls">Controls</a></li>
       <li><a href="#features">Features</a>
@@ -76,7 +76,7 @@
       </div>
       <h3 id="setup-run">2. Open the panel</h3>
       <p>Right-click <code>EUW_LevelDecoratorWeb</code> in <code>Content/LevelDecorator</code> and choose <b>Run Editor Utility Widget</b>. Dock the tab anywhere.</p>
-      <figure class="fig" data-fig="run"><img src="img/run.png" alt="Right-click menu on EUW_LevelDecoratorWeb with Run Editor Utility Widget" width="1000" height="660"></figure>
+      <figure class="fig" data-fig="run"><img src="img/run.png" alt="Right-click menu on EUW_LevelDecoratorWeb with Run Editor Utility Widget" width="1000" height="448"></figure>
       <p class="note">The first open downloads the tool (a few MB). After that it opens instantly, works offline, and updates itself when a new version is out.</p>
       <h3 id="setup-build">3. Build</h3>
       <ol class="steps">
@@ -91,16 +91,18 @@
     <section id="interface" class="sec">
       <h2>Interface</h2>
       <p>Hover a label to find it. Click a box to read about it.</p>
+      <div class="figside">
       <figure class="fig" data-fig="panel"><img src="img/panel.png" alt="Level Decorator panel" width="910" height="768"></figure>
       <ol class="legend">
-        <li data-box="views"><b>Asset / Actor / Both</b> What the 3D views show: the mesh you place, the selected actor, or both side by side.</li>
-        <li data-box="actor"><b>Actor view</b> The selected level actor, framed orange.</li>
-        <li data-box="asset"><b>Asset view</b> The mesh you are about to place, framed green. Drag its points here.</li>
-        <li data-box="tiles"><b>Place</b> Hover a point to preview, click to place.</li>
-        <li data-box="pgear"><b>Place options</b> Smart, Select new, Attach.</li>
-        <li data-box="outliner"><b>Outliner</b> Everything you placed, as a tree.</li>
-        <li data-box="meshes"><b>Meshes</b> Every static mesh in the project. Search, favorites, filter.</li>
+        <li><div class="lg" data-box="views"><b>Asset / Actor / Both</b> Views shown</div></li>
+        <li><div class="lg" data-box="actor"><b>Actor view</b> Selected actor, orange</div></li>
+        <li><div class="lg" data-box="asset"><b>Asset view</b> Mesh to place, green</div></li>
+        <li><div class="lg" data-box="tiles"><b>Place</b> Hover, then click</div></li>
+        <li><div class="lg" data-box="pgear"><b>Place options</b> Smart, Attach</div></li>
+        <li><div class="lg" data-box="outliner"><b>Outliner</b> Pieces you placed</div></li>
+        <li><div class="lg" data-box="meshes"><b>Meshes</b> Search, favorites, filter</div></li>
       </ol>
+      </div>
     </section>
 
     <section id="controls" class="sec">
