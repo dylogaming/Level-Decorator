@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Decorator Docs</title>
+<meta name="description" content="Snap any mesh to any mesh in Unreal Engine. Hover a point to preview, click to place.">
+<script src="dylo_persist.js" data-app="LevelDecoratorDocs"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#overview"><span class="dot"></span>Level Decorator</a>
+  <nav class="top-links">
+    <a href="https://github.com/dylogaming/Level-Decorator">GitHub</a>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="side" data-sk="side">
+    <button class="side-toggle" type="button" aria-expanded="false">Contents</button>
+    <ul class="nav">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#setup">Setup</a>
+        <ul><li><a href="#setup-plugins">1. Plugins</a></li><li><a href="#setup-run">2. Open the panel</a></li><li><a href="#setup-build">3. Build</a></li></ul></li>
+      <li><a href="#interface">Interface</a></li>
+      <li><a href="#controls">Controls</a></li>
+      <li><a href="#features">Features</a>
+        <ul>
+          <li><a href="#place">Preview and place</a></li>
+          <li><a href="#points">Points</a></li>
+          <li><a href="#turn">Turn and flip</a></li>
+          <li><a href="#mix">Mix pieces</a></li>
+          <li><a href="#stack">Stack</a></li>
+          <li><a href="#move-points">Move points</a></li>
+          <li><a href="#smart">Smart points</a></li>
+          <li><a href="#fences">Fences</a></li>
+          <li><a href="#pivot">Pivot tools</a></li>
+          <li><a href="#outliner">Outliner</a></li>
+          <li><a href="#meshes">Meshes list</a></li>
+          <li><a href="#views">Views</a></li>
+          <li><a href="#kit">Basic kit</a></li>
+          <li><a href="#options">Options</a></li>
+        </ul></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#changelog">Changelog</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <section id="overview" class="sec hero">
+      <p class="eyebrow">Unreal Engine 5 · Editor tool</p>
+      <h1>Level Decorator</h1>
+      <p class="lead">Snap any mesh to any mesh. Hover a point to see the piece in your level, click to place it.</p>
+      <ul class="chips">
+        <li>Any asset pack</li><li>Live previews</li><li>Ctrl+Z for everything</li><li>Basic kit included</li><li>Updates itself</li>
+      </ul>
+      <figure class="fig plain"><img src="img/editor.png" alt="Level Decorator panel beside the level viewport, a small room built from the basic kit" width="1920" height="1080"></figure>
+    </section>
+
+    <section id="setup" class="sec">
+      <h2>Setup</h2>
+      <h3 id="setup-plugins">1. Plugins</h3>
+      <p>In <b>Edit &gt; Plugins</b>, enable these three, then restart the editor.</p>
+      <div class="table-wrap">
+      <table class="keys">
+        <tbody>
+          <tr><td>Python Editor Script Plugin</td><td>Runs the tool</td></tr>
+          <tr><td>Web Browser</td><td>Draws the panel</td></tr>
+          <tr><td>Geometry Script</td><td>Smart points, fence posts, pivot tools</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">Dataprep is not needed.</p>
+      <h3 id="setup-run">2. Open the panel</h3>
+      <p>Right-click <code>EUW_LevelDecoratorWeb</code> in <code>Content/LevelDecorator</code> and choose <b>Run Editor Utility Widget</b>. Dock the tab anywhere.</p>
+      <figure class="fig" data-fig="run"><img src="img/run.png" alt="Right-click menu on EUW_LevelDecoratorWeb with Run Editor Utility Widget" width="1000" height="660"></figure>
+      <p class="note">The first open downloads the tool (a few MB). After that it opens instantly, works offline, and updates itself when a new version is out.</p>
+      <h3 id="setup-build">3. Build</h3>
+      <ol class="steps">
+        <li>Select a mesh in the level to build from.</li>
+        <li>Pick what to place in the <b>Meshes</b> list, or select it in the Content Browser.</li>
+        <li>Hover a point tile. The preview shows in the level.</li>
+        <li>Click to place. The new piece is selected, so the next click builds on from it.</li>
+      </ol>
+      <figure class="fig plain"><video data-src="img/pick.mp4" poster="img/pick.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Type a word like "wall", click a mesh</figcaption></figure>
+    </section>
+
+    <section id="interface" class="sec">
+      <h2>Interface</h2>
+      <p>Hover a label to find it. Click a box to read about it.</p>
+      <figure class="fig" data-fig="panel"><img src="img/panel.png" alt="Level Decorator panel" width="910" height="768"></figure>
+      <ol class="legend">
+        <li data-box="views"><b>Asset / Actor / Both</b> What the 3D views show: the mesh you place, the selected actor, or both side by side.</li>
+        <li data-box="actor"><b>Actor view</b> The selected level actor, framed orange.</li>
+        <li data-box="asset"><b>Asset view</b> The mesh you are about to place, framed green. Drag its points here.</li>
+        <li data-box="tiles"><b>Place</b> Hover a point to preview, click to place.</li>
+        <li data-box="pgear"><b>Place options</b> Smart, Select new, Attach.</li>
+        <li data-box="outliner"><b>Outliner</b> Everything you placed, as a tree.</li>
+        <li data-box="meshes"><b>Meshes</b> Every static mesh in the project. Search, favorites, filter.</li>
+      </ol>
+    </section>
+
+    <section id="controls" class="sec">
+      <h2>Controls</h2>
+      <p>Over a point tile:</p>
+      <div class="table-wrap">
+      <table class="keys">
+        <tbody>
+          <tr><td>Hover</td><td>Preview in the level</td></tr>
+          <tr><td>Click</td><td>Place it</td></tr>
+          <tr><td><kbd>Wheel</kbd></td><td>Turn 90°</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Wheel</kbd></td><td>Turn 5°</td></tr>
+          <tr><td><kbd>Alt</kbd> hold</td><td>Flip</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>In the 3D view:</p>
+      <div class="table-wrap">
+      <table class="keys">
+        <tbody>
+          <tr><td><kbd>LMB</kbd> drag</td><td>Orbit, or move a point</td></tr>
+          <tr><td><kbd>Shift</kbd> + drag</td><td>Lock to one axis</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + drag</td><td>Box select points</td></tr>
+          <tr><td><kbd>RMB</kbd> + <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Fly</td></tr>
+          <tr><td><kbd>MMB</kbd> drag</td><td>Pan</td></tr>
+          <tr><td><kbd>Wheel</kbd></td><td>Zoom</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Frame the mesh</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo point and pivot edits</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Anywhere in the panel:</p>
+      <div class="table-wrap">
+      <table class="keys">
+        <tbody>
+          <tr><td><kbd>Ctrl</kbd> + Click</td><td>Pick several meshes</td></tr>
+          <tr><td><kbd>Alt</kbd> + <kbd>→</kbd></td><td>Show or hide the Outliner</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>Find the tool in the Content Browser</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close a menu, clear the search</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="features" class="sec">
+      <h2>Features</h2>
+
+      <article id="place" class="feat">
+        <h3>Preview and place</h3>
+        <p>Hover a <mark data-box="tiles">point tile</mark>. A green preview shows where the piece goes. Click to place it.</p>
+        <p>With <b>Select new</b> on, each new piece becomes the selection, so clicking <kbd>B2</kbd> again builds a run.</p>
+        <figure class="fig plain"><video data-src="img/place.mp4" poster="img/place.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Hover B2, click, click again.</figcaption></figure>
+      </article>
+
+      <article id="points" class="feat">
+        <h3>Points</h3>
+        <p>Every mesh has eight points. The panel finds each mesh's length on its own, however the pack modeled it.</p>
+        <div class="table-wrap">
+        <table class="keys">
+          <tbody>
+            <tr><td><b>B1</b></td><td>Continues backward from the start</td></tr>
+            <tr><td><b>B2</b></td><td>Continues forward from the end</td></tr>
+            <tr><td><b>B3</b></td><td>Far side, at the start: a second layer behind</td></tr>
+            <tr><td><b>B4</b></td><td>Far side, at the end: a corner with a turn</td></tr>
+            <tr><td><b>T1</b> to <b>T4</b></td><td>The same four corners on top: build upward</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">The same colored labels show on the actor in the level, in the 3D view and on the tiles.</p>
+        <figure class="fig plain"><video data-src="img/corners.mp4" poster="img/corners.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Each hover snaps the piece to that corner</figcaption></figure>
+      </article>
+
+      <article id="turn" class="feat">
+        <h3>Turn and flip</h3>
+        <p>While hovering a tile, the <kbd>Wheel</kbd> turns the piece 90°. <kbd>Ctrl</kbd> + <kbd>Wheel</kbd> turns 5°. Hold <kbd>Alt</kbd> to flip it in place.</p>
+        <div class="pair">
+          <figure class="fig plain"><video data-src="img/turn.mp4" poster="img/turn.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>One notch turns the corner.</figcaption></figure>
+          <figure class="fig plain"><video data-src="img/flip.mp4" poster="img/flip.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Hold Alt: the stairs rise the other way.</figcaption></figure>
+        </div>
+        <figure class="fig plain"><video data-src="img/fine.mp4" poster="img/fine.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Ctrl + Wheel, 5° a notch.</figcaption></figure>
+        <p class="note">A turn lasts for that hover. Leave the tile and it resets.</p>
+      </article>
+
+      <article id="mix" class="feat">
+        <h3>Mix pieces</h3>
+        <p><kbd>Ctrl</kbd> + Click several meshes in the <mark data-box="meshes">Meshes list</mark>. Each hover rolls one of them; the click places the one you see.</p>
+        <figure class="fig plain"><video data-src="img/mix.mp4" poster="img/mix.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Wall, window and door picked. Each hover rolls a new one.</figcaption></figure>
+      </article>
+
+      <article id="stack" class="feat">
+        <h3>Stack</h3>
+        <p>Top points build upward: a second floor, a parapet, a roof on walls. The piece can come from the Content Browser too.</p>
+        <figure class="fig plain"><video data-src="img/stack.mp4" poster="img/stack.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Half wall from the Content Browser, T1 stacks it</figcaption></figure>
+      </article>
+
+      <article id="move-points" class="feat">
+        <h3>Move points</h3>
+        <p>Click a point in the <mark data-box="asset">3D view</mark> and drag it, or drag a gizmo arrow for one axis. <kbd>Ctrl</kbd> + drag a box to move several together. Type exact values in the list at the bottom right.</p>
+        <figure class="fig plain"><video data-src="img/points.mp4" poster="img/points.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>B2 dragged out: the next wall leaves a gap. Ctrl+Z puts it back.</figcaption></figure>
+        <p class="note">Offsets are saved on the mesh, so they apply in every level. Right-click a point to reset it.</p>
+      </article>
+
+      <article id="smart" class="feat">
+        <h3>Smart points</h3>
+        <p>With <b>Smart</b> on (<mark data-box="pgear">Place options</mark>, on by default), points sit on the real walls and roof edges, not the bounding box. Trim, overhangs and roof peaks no longer push pieces apart.</p>
+        <p>Turn it off for plain box corners.</p>
+        <figure class="fig plain"><video data-src="img/smart.mp4" poster="img/smart.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Off: fence on the roof box. On: on the wall</figcaption></figure>
+      </article>
+
+      <article id="fences" class="feat">
+        <h3>Fences</h3>
+        <p>Fences are recognized from their shape, no tags needed. On a wall or house corner, the end post stands flush on the corner. Fence after fence shares one post.</p>
+      </article>
+
+      <article id="pivot" class="feat">
+        <h3>Pivot tools</h3>
+        <p>Open <b>Pivot</b> at the bottom left of the 3D view. Hover a button to see the result as a green ghost. Click twice to apply.</p>
+        <figure class="fig plain"><video data-src="img/pivot.mp4" poster="img/pivot.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Center, Base, Corner previews.</figcaption></figure>
+        <div class="table-wrap">
+        <table class="keys">
+          <tbody>
+            <tr><td>Corner</td><td>Box corner</td></tr>
+            <tr><td>Center</td><td>Box center</td></tr>
+            <tr><td>Base</td><td>Bottom center</td></tr>
+            <tr><td>+90 / -90</td><td>Turns the mesh itself</td></tr>
+            <tr><td>Default</td><td>Back to the imported pivot</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">This rewrites the mesh asset, so every level using it changes.</p>
+      </article>
+
+      <article id="outliner" class="feat">
+        <h3>Outliner</h3>
+        <p>The <mark data-box="outliner">Outliner</mark> lists what you placed as a tree of what is built on what. With <b>Attach</b> on, pieces move with what they were built on.</p>
+        <div class="pair">
+          <figure class="fig plain"><video data-src="img/move.mp4" poster="img/move.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Move the first wall: the room follows.</figcaption></figure>
+          <figure class="fig plain"><video data-src="img/outliner.mp4" poster="img/outliner.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Right-click menu. Delete all, then Ctrl+Z.</figcaption></figure>
+        </div>
+        <ul>
+          <li>Click to select; <kbd>Ctrl</kbd> or <kbd>Shift</kbd> for more. Arrow keys work like the Content Browser.</li>
+          <li>Drag a row onto another to link it, onto empty space to unlink.</li>
+          <li>Right-click: Select, Unlink, Relink, Link to selected, Delete, Delete with children.</li>
+        </ul>
+      </article>
+
+      <article id="meshes" class="feat">
+        <h3>Meshes list</h3>
+        <p>Every static mesh in the project. Search, star favorites, and filter by type: Walls, Fences, Roofs and more. Right-click a mesh to set its type.</p>
+      </article>
+
+      <article id="views" class="feat">
+        <h3>Views</h3>
+        <p>Switch <mark data-box="views">Asset, Actor or Both</mark>. Each 3D view has a look (Solid, See through, Wire), an environment (Black, Studio, Daylight, Night), a grid and drag snap.</p>
+        <figure class="fig plain"><video data-src="img/views.mp4" poster="img/views.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Asset, Actor, Both. See through and Daylight.</figcaption></figure>
+      </article>
+
+      <article id="kit" class="feat">
+        <h3>Basic kit</h3>
+        <p><code>Content/LevelDecorator/Demo/Meshes</code>: wall, half wall, wall with window, wall with door, pillar, floor and stairs. Every pivot sits on the start corner, so scaling grows the piece outward.</p>
+        <figure class="fig plain"><img src="img/kit.png" alt="The seven basic kit pieces in a row" width="1600" height="560"></figure>
+      </article>
+
+      <article id="options" class="feat">
+        <h3>Options</h3>
+        <div class="table-wrap">
+        <table class="keys">
+          <tbody>
+            <tr><td>Point Visibility</td><td>Colored points on the selected actor, through walls</td></tr>
+            <tr><td>Bounds</td><td>Box around the selected actor, with opacity</td></tr>
+            <tr><td>Smart</td><td>Points on real walls and roof</td></tr>
+            <tr><td>Select new</td><td>Each placed piece becomes the selection</td></tr>
+            <tr><td>Attach</td><td>Pieces move with what they are built on</td></tr>
+            <tr><td>Delete children</td><td>Deleting a piece also deletes what is built on it</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="faq" class="sec">
+      <h2>FAQ</h2>
+      <h3>The point tiles are grey</h3>
+      <p>Placing needs a static mesh selected in the level and a mesh picked to place. The tiles say which is missing.</p>
+      <h3>Pieces leave a gap or overlap</h3>
+      <p>Keep <b>Smart</b> on. For the rest, drag that point in the 3D view or type an offset. It is saved on the mesh, so you fix it once.</p>
+      <h3>The piece faces the wrong way</h3>
+      <p>Turn it with the wheel or flip it with Alt while hovering. For a mesh modeled facing an odd way, <b>+90</b> and <b>-90</b> in Pivot turn the mesh itself.</p>
+      <h3>The panel says it is not installed</h3>
+      <p>The first open downloads the tool. Check the connection and open the panel again.</p>
+      <h3>Does anything ship with my game?</h3>
+      <p>No. The panel, previews and helper spheres are editor only.</p>
+    </section>
+
+    <section id="changelog" class="sec">
+      <h2>Changelog</h2>
+      <div class="log">
+        <div class="entry"><time>12/2026</time>
+          <ul>
+            <li>New panel: hover a point to preview, click to place</li>
+            <li>8 named points, the same in the level and the panel</li>
+            <li>Wheel turns, Ctrl + Wheel fine turns, Alt flips</li>
+            <li>Mix pieces with a Ctrl pick</li>
+            <li>3D view with draggable points and typed offsets</li>
+            <li>Smart points and fence posts</li>
+            <li>Pivot tools with a preview</li>
+            <li>Outliner: link, unlink, relink, delete with children</li>
+            <li>Meshes list with search, favorites and types</li>
+            <li>Basic kit</li>
+            <li>Updates itself; Dataprep no longer needed</li>
+          </ul>
+        </div>
+        <div class="entry"><time>09/23/2024</time><ul><li>Asset created</li></ul></div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
