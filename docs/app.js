@@ -108,14 +108,66 @@ paintAttach();
 // Scrollspy for the side nav.
 const links = [...document.querySelectorAll(".nav a")];
 const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+// A folded section lights its own row while you read inside it; open, the sub-entry lights (2026-12-07).
 function spy() {
   let cur = targets[0];
   for (const t of targets) if (t.getBoundingClientRect().top < 120) cur = t;
   if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = targets[targets.length - 1];
-  links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id));
+  const picked = location.hash && targets.find((t) => "#" + t.id === location.hash);
+  if (picked && Math.abs(picked.getBoundingClientRect().top - 64) < 48) cur = picked;  // the entry just clicked, not the article right under its heading
+  let on = links.find((a) => a.getAttribute("href") === "#" + cur.id);
+  const fold = on && on.closest("ul[hidden]");
+  if (fold) on = fold.parentElement.querySelector(":scope > a");
+  links.forEach((a) => a.classList.toggle("active", a === on));
 }
 addEventListener("scroll", spy, { passive: true });
+
+// Folds: closed by default, chevron click or Left/Right arrow; kept between visits.
+const navBox = document.querySelector(".nav");
+function setFold(li, open) {
+  li.querySelector(":scope > ul").hidden = !open;
+  li.querySelector(".nx").setAttribute("aria-expanded", String(open));
+  if (window.DP) DP.set("nav-open-" + li.querySelector(":scope > a").getAttribute("href"), open);
+  spy();
+}
+navBox.querySelectorAll(".fold").forEach((li) => {
+  if (window.DP && DP.get("nav-open-" + li.querySelector(":scope > a").getAttribute("href"), false)) setFold(li, true);
+  li.querySelector(".nx").addEventListener("click", () => setFold(li, li.querySelector(":scope > ul").hidden));
+});
 spy();
+// Arrow keys after a click in the nav: Up/Down go to the next entry, Right opens, Left closes or goes up to the section
+dyloTree(navBox, {
+  rows: () => links.filter((a) => !a.closest("ul[hidden]")).map((a) => {
+    const li = a.parentElement, sub = li.querySelector(":scope > ul");
+    return { id: a.getAttribute("href"), depth: a.closest("ul") === navBox ? 0 : 1, open: sub ? !sub.hidden : null, el: a };
+  }),
+  at: (el) => { const a = el.closest(".nav li") && el.closest(".nav li").querySelector(":scope > a"); return a ? a.getAttribute("href") : null; },
+  select: (ids) => { const a = links.find((x) => x.getAttribute("href") === ids[ids.length - 1]); if (a) { a.focus({ preventScroll: true }); a.click(); } },
+  toggle: (id) => { const a = links.find((x) => x.getAttribute("href") === id); if (a) setFold(a.parentElement, a.parentElement.querySelector(":scope > ul").hidden); },
+});
+// Right-click the nav: Expand all / Collapse all.
+const navMenu = document.createElement("div");
+navMenu.className = "navmenu";
+navMenu.hidden = true;
+navMenu.setAttribute("role", "menu");
+[["Expand all", true], ["Collapse all", false]].forEach(([label, open]) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("role", "menuitem");
+  b.textContent = label;
+  b.addEventListener("click", () => { navBox.querySelectorAll(".fold").forEach((li) => setFold(li, open)); navMenu.hidden = true; });
+  navMenu.appendChild(b);
+});
+document.body.appendChild(navMenu);
+navBox.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  navMenu.hidden = false;
+  navMenu.style.left = Math.min(e.clientX, innerWidth - navMenu.offsetWidth - 8) + "px";
+  navMenu.style.top = Math.min(e.clientY, innerHeight - navMenu.offsetHeight - 8) + "px";
+  navMenu.querySelector("button").focus();
+});
+addEventListener("pointerdown", (e) => { if (!navMenu.contains(e.target)) navMenu.hidden = true; });
+addEventListener("keydown", (e) => { if (e.key === "Escape") navMenu.hidden = true; });
 
 const tog = document.querySelector(".side-toggle");
 tog.addEventListener("click", () => {

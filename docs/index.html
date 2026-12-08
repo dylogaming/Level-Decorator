@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="dylo_tree.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -24,10 +25,14 @@
     <button class="side-toggle" type="button" aria-expanded="false">Contents</button>
     <ul class="nav">
       <li><a href="#overview">Overview</a></li>
-      <li><a href="#setup">Setup</a></li>
+      <li class="fold"><a href="#setup">Setup</a><button class="nx" type="button" aria-label="Show Setup sections" aria-expanded="false" aria-controls="nav-setup"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></button>
+        <ul id="nav-setup" hidden><li><a href="#setup-plugins">Plugins</a></li><li><a href="#setup-run">Open the panel</a></li><li><a href="#setup-build">Build</a></li></ul></li>
       <li><a href="#interface">Interface</a></li>
       <li><a href="#controls">Controls</a></li>
-      <li><a href="#features">Features</a></li>
+      <li class="fold"><a href="#features">Building</a><button class="nx" type="button" aria-label="Show Building sections" aria-expanded="false" aria-controls="nav-features"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></button>
+        <ul id="nav-features" hidden><li><a href="#place">Preview and place</a></li><li><a href="#points">Points</a></li><li><a href="#turn">Turn and flip</a></li><li><a href="#mix">Mix pieces</a></li><li><a href="#stack">Stack</a></li><li><a href="#move-points">Move points</a></li><li><a href="#smart">Smart points</a></li><li><a href="#draw">Draw fence</a></li></ul></li>
+      <li class="fold"><a href="#tools">Tools</a><button class="nx" type="button" aria-label="Show Tools sections" aria-expanded="false" aria-controls="nav-tools"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></button>
+        <ul id="nav-tools" hidden><li><a href="#pivot">Pivot tools</a></li><li><a href="#outliner">Outliner</a></li><li><a href="#meshes">Meshes list</a></li><li><a href="#views">Views</a></li><li><a href="#kit">Basic kit</a></li><li><a href="#options">Options</a></li></ul></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#changelog">Changelog</a></li>
     </ul>
@@ -126,7 +131,7 @@
     </section>
 
     <section id="features" class="sec">
-      <h2>Features</h2>
+      <h2>Building</h2>
 
       <article id="place" class="feat">
         <h3>Preview and place</h3>
@@ -185,6 +190,18 @@
         <figure class="fig plain"><video data-src="img/smart.mp4" poster="img/smart.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Off: fence on the roof box. On: on the wall</figcaption></figure>
       </article>
 
+      <article id="draw" class="feat">
+        <h3>Draw fence</h3>
+        <p>The pencil on <b>Place</b> opens a map from above. Click posts; <kbd>Shift</kbd> keeps lines straight and whole pieces. Drag a post, the line, a corner to scale or the knob to turn, then <b>Build</b>.</p>
+        <p>Two fences selected: <b>Close gap</b> fills between them with the piece that fits.</p>
+        <figure class="fig plain"><video data-src="img/ring.mp4" poster="img/ring.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Two runs from the house corners, then Close gap</figcaption></figure>
+      </article>
+
+    </section>
+
+    <section id="tools" class="sec">
+      <h2>Tools</h2>
+
       <article id="pivot" class="feat">
         <h3>Pivot tools</h3>
         <p><b>Pivot</b>, bottom left of the 3D view. Hover to preview, click twice to apply.</p>
@@ -238,6 +255,7 @@
             <tr><td>Smart</td><td>Points on real walls and roof</td></tr>
             <tr><td>Select new</td><td>New piece becomes the selection</td></tr>
             <tr><td>Attach</td><td>Pieces move with what they sit on</td></tr>
+            <tr><td>Ground</td><td>Follows hills</td></tr>
             <tr><td>Delete children</td><td>Delete removes what sits on it too</td></tr>
           </tbody>
         </table>
@@ -265,6 +283,9 @@
             <li>Hover to preview, click to place</li>
             <li>Smart points, pivot tools, Outliner</li>
             <li>Basic kit</li>
+            <li>Draw fence</li>
+            <li>Close gap</li>
+            <li>Ground option</li>
             <li>Updates itself</li>
           </ul>
         </div>

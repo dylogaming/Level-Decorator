@@ -29,12 +29,30 @@ kbd { font: 600 .78em var(--mono); background: #1c1f24; border: 1px solid #34384
 .top-links a:hover { color: var(--ink); }
 
 .shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; padding: 32px 24px 96px; }
-.side { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow-y: auto; }
+.side { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-gutter: stable; }
 .side-toggle { display: none; }
-.nav, .nav ul { list-style: none; }
-.nav a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: .93rem; font-weight: 500; border-left: 2px solid transparent; }
+.nav, .nav ul { list-style: none; display: grid; gap: 4px; }
+.nav ul[hidden] { display: none; }
+.nav a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 5px 12px; line-height: 22px; border-radius: 8px; color: var(--muted); font-size: .93rem; font-weight: 500; border-left: 2px solid transparent; }
 .nav a:hover { color: var(--ink); background: rgba(255, 255, 255, .03); }
 .nav a.active { color: var(--ink); background: var(--green-dim); border-left-color: var(--green); }
+/* sections with sub-entries fold (2026-12-07): closed by default, chevron or Left/Right arrow opens */
+.nav .fold { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; column-gap: 4px; }
+.nav .fold > ul { grid-column: 1 / -1; }
+.nav .nx { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; transition: background-color .12s, color .12s, transform .12s; }
+.nav .nx:hover, .nav .nx:focus-visible { color: var(--ink); background: var(--panel); }
+.nav .nx:active { transform: scale(.95); }
+.nav .nx svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.nav .nx[aria-expanded="true"] svg { transform: rotate(90deg); }
+.nav ul { margin: 4px 0; }
+.nav ul a { padding: 5px 12px 5px 24px; font-size: .88rem; }
+.nav .fold > ul:not([hidden]) { animation: nav-in .18s ease-out; }
+@keyframes nav-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.navmenu { position: fixed; z-index: 50; display: grid; gap: 4px; padding: 4px; border-radius: 8px; background: var(--panel); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.navmenu[hidden] { display: none; }
+.navmenu button { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; transition: background-color .12s, transform .12s; }
+.navmenu button:hover, .navmenu button:focus-visible { background: var(--green-dim); }
+.navmenu button:active { transform: scale(.95); }
 
 .main { min-width: 0; }
 .sec { padding: 40px 0; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
@@ -127,4 +145,10 @@ mark.hot { background: rgba(84, 222, 229, .18); }
 
 @media (max-width: 1200px) {
   .figside { grid-template-columns: 1fr; }
+}
+
+/* rows ellipsize on wide screens; phones wrap so no text is hidden */
+@media (min-width: 640px) {
+  .keys td:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+  .entry li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
