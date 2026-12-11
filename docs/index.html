@@ -31,7 +31,7 @@
       <li><a href="#interface">Interface</a></li>
       <li><a href="#controls">Controls</a></li>
       <li class="fold"><a href="#features">Building</a><button class="nx" type="button" aria-label="Show Building sections" aria-expanded="false" aria-controls="nav-features"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></button>
-        <ul id="nav-features" hidden><li><a href="#place">Preview and place</a></li><li><a href="#points">Points</a></li><li><a href="#turn">Turn and flip</a></li><li><a href="#mix">Mix pieces</a></li><li><a href="#stack">Stack</a></li><li><a href="#move-points">Move points</a></li><li><a href="#smart">Smart points</a></li><li><a href="#draw">Draw fence</a></li></ul></li>
+        <ul id="nav-features" hidden><li><a href="#place">Preview and place</a></li><li><a href="#points">Points</a></li><li><a href="#turn">Turn and flip</a></li><li><a href="#mix">Mix pieces</a></li><li><a href="#stack">Stack</a></li><li><a href="#move-points">Move points</a></li><li><a href="#smart">Smart points</a></li><li><a href="#draw">Drawing</a></li></ul></li>
       <li class="fold"><a href="#tools">Tools</a><button class="nx" type="button" aria-label="Show Tools sections" aria-expanded="false" aria-controls="nav-tools"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 3l3 3-3 3"/></svg></button>
         <ul id="nav-tools" hidden><li><a href="#pivot">Pivot tools</a></li><li><a href="#outliner">Outliner</a></li><li><a href="#meshes">Meshes list</a></li><li><a href="#views">Views</a></li><li><a href="#kit">Basic kit</a></li><li><a href="#options">Options</a></li></ul></li>
       <li><a href="#faq">FAQ</a></li>
@@ -76,7 +76,7 @@
     <section id="interface" class="sec">
       <h2>Interface</h2>
       <div class="figside">
-      <figure class="fig" data-fig="panel"><img src="img/panel.png" alt="Level Decorator panel" width="910" height="768"></figure>
+      <figure class="fig" data-fig="panel"><img src="img/panel.png" alt="Level Decorator panel" width="913" height="488"></figure>
       <ol class="legend">
         <li><div class="lg" data-box="views"><b>Asset / Actor / Both</b> Views shown</div></li>
         <li><div class="lg" data-box="actor"><b>Actor view</b> Selected actor, orange</div></li>
@@ -182,7 +182,7 @@
       <article id="move-points" class="feat">
         <h3>Move points</h3>
         <p>Drag a point in the <mark data-box="asset">3D view</mark> or type an offset. Saved on the mesh.</p>
-        <figure class="fig plain"><video data-src="img/points.mp4" poster="img/points.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>B2 dragged out: the next wall leaves a gap. Ctrl+Z puts it back.</figcaption></figure>
+        <figure class="fig plain"><video data-src="img/points.mp4" poster="img/points.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>The selected wall's end point dragged up in the Actor view: the window wall placed next sits higher. Ctrl+Z puts it back.</figcaption></figure>
       </article>
 
       <article id="smart" class="feat">
@@ -192,10 +192,13 @@
       </article>
 
       <article id="draw" class="feat">
-        <h3>Draw fence</h3>
-        <p>The pencil on <b>Place</b> opens a map from above. Click posts; <kbd>Shift</kbd> keeps lines straight and whole pieces. Drag a post, the line, a corner to scale or the knob to turn, then <b>Build</b>.</p>
-        <p>Two fences selected: <b>Close gap</b> fills between them with the piece that fits.</p>
-        <figure class="fig plain"><video data-src="img/ring.mp4" poster="img/ring.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Two runs from the house corners, then Close gap</figcaption></figure>
+        <h3>Drawing</h3>
+        <p>The pencil on <b>Place</b> opens a map from above. Pick any mesh and click: each click builds up to it, the level previews where the mouse is. <kbd>Shift</kbd> keeps lines straight and whole pieces, <kbd>Esc</kbd> lets go.</p>
+        <p>Drag a point, the line, a corner to scale or the knob to turn. Hover a point and press <kbd>Delete</kbd> to remove it. <kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd> undo and redo, right drag pans.</p>
+        <p>On the Drawing map, drag a box over two open ends, then click <b>Close gap</b> beside them. Hover it first to preview the piece that fits.</p>
+        <figure class="fig plain"><video data-src="img/ring.mp4" poster="img/ring.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Two runs from the house corners</figcaption></figure>
+        <figure class="fig plain"><video data-src="img/shape.mp4" poster="img/shape.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Any angle: drag the line to move it, the knob turns it</figcaption></figure>
+        <figure class="fig plain"><video data-src="img/gap.mp4" poster="img/gap.jpg" muted loop playsinline preload="none" width="1280" height="720"></video><figcaption>Close gap: the posts stay shared</figcaption></figure>
       </article>
 
     </section>
@@ -284,7 +287,7 @@
             <li>Hover to preview, click to place</li>
             <li>Smart points, pivot tools, Outliner</li>
             <li>Basic kit</li>
-            <li>Draw fence</li>
+            <li>Drawing, any mesh</li>
             <li>Close gap</li>
             <li>Ground option</li>
             <li>Updates itself</li>
