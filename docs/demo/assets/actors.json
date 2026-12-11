@@ -1,0 +1,258 @@
+{
+ "kit": [
+  {
+   "name": "SM_LD_Floor",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Floor.SM_LD_Floor",
+   "glb": "kit/SM_LD_Floor.glb",
+   "json": "kit/SM_LD_Floor.json"
+  },
+  {
+   "name": "SM_LD_Pillar",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Pillar.SM_LD_Pillar",
+   "glb": "kit/SM_LD_Pillar.glb",
+   "json": "kit/SM_LD_Pillar.json"
+  },
+  {
+   "name": "SM_LD_Stairs",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Stairs.SM_LD_Stairs",
+   "glb": "kit/SM_LD_Stairs.glb",
+   "json": "kit/SM_LD_Stairs.json"
+  },
+  {
+   "name": "SM_LD_Wall",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall.SM_LD_Wall",
+   "glb": "kit/SM_LD_Wall.glb",
+   "json": "kit/SM_LD_Wall.json"
+  },
+  {
+   "name": "SM_LD_Wall_Door",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Door.SM_LD_Wall_Door",
+   "glb": "kit/SM_LD_Wall_Door.glb",
+   "json": "kit/SM_LD_Wall_Door.json"
+  },
+  {
+   "name": "SM_LD_Wall_Half",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Half.SM_LD_Wall_Half",
+   "glb": "kit/SM_LD_Wall_Half.glb",
+   "json": "kit/SM_LD_Wall_Half.json"
+  },
+  {
+   "name": "SM_LD_Wall_Window",
+   "path": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Window.SM_LD_Wall_Window",
+   "glb": "kit/SM_LD_Wall_Window.glb",
+   "json": "kit/SM_LD_Wall_Window.json"
+  }
+ ],
+ "actors": [
+  {
+   "label": "SM_LD_Wall",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall.SM_LD_Wall",
+   "loc": [
+    0.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Wall_Half",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Half.SM_LD_Wall_Half",
+   "loc": [
+    520.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Wall_Window",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Window.SM_LD_Wall_Window",
+   "loc": [
+    840.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Wall_Door",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Wall_Door.SM_LD_Wall_Door",
+   "loc": [
+    1360.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Pillar",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Pillar.SM_LD_Pillar",
+   "loc": [
+    1880.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Floor",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Floor.SM_LD_Floor",
+   "loc": [
+    2040.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  },
+  {
+   "label": "SM_LD_Stairs",
+   "mesh": "/Game/LevelDecorator/Demo/Meshes/SM_LD_Stairs.SM_LD_Stairs",
+   "loc": [
+    2560.0,
+    1200.0,
+    0.0
+   ],
+   "x": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "z": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "folder": "Basic Kit"
+  }
+ ]
+}
