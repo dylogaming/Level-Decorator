@@ -3065,6 +3065,10 @@ const Draw = (function () {
     for (let i = 1; i < pts.length; i++) {
       if (near(toScr((pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2), 7)) return { kind: "mid", li: cur, i };
     }
+    if (bx) {  // the dashed box's edges move the line too (2026-12-11, his ask)
+      const m = 6 * d, inX = sx > bx.x0 - m && sx < bx.x1 + m, inY = sy > bx.y0 - m && sy < bx.y1 + m;
+      if ((inY && (Math.abs(sx - bx.x0) < m || Math.abs(sx - bx.x1) < m)) || (inX && (Math.abs(sy - bx.y0) < m || Math.abs(sy - bx.y1) < m))) return { kind: "move" };
+    }
     for (let i = 1; i < pts.length; i++) {
       const a = toScr(pts[i - 1][0], pts[i - 1][1]), b = toScr(pts[i][0], pts[i][1]);
       const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1;
@@ -3156,7 +3160,12 @@ const Draw = (function () {
     if (on) { map = null; mouse = null; load(); can.focus(); }
     else { gapBtn(); api("/api/clear", {}).catch(e => say(e.message)); }
   }
-  function letGo() { armed = false; mouse = null; paint(); preview(); }
+  function letGo() {  // a new line left at one point goes away (one undo step brings it back) (2026-12-11, his ask)
+    const ln = lines[cur];
+    armed = false; mouse = null;
+    if (ln && ln.id == null && ln.pts.length === 1) commit(cur, []);
+    paint(); preview();
+  }
   can.addEventListener("pointerdown", e => {
     if (!map) return;
     can.focus();
@@ -3276,7 +3285,7 @@ const Draw = (function () {
       if (hover && hover.kind === "pt") delPoint(hover.li, hover.i);
       else if (armed && P().length) delPoint(cur, P().length - 1);
     } else if (e.key === "Escape") {
-      if (sel.length) { sel = []; paint(); } else if (armed) letGo(); else open(false);
+      if (sel.length) { sel = []; paint(); } else if (armed) letGo();  // Esc never leaves Drawing (2026-12-11, his ask)
     } else if (e.key === "Enter" && armed) { e.preventDefault(); letGo(); }
   });
   $("b-draw").addEventListener("click", () => open($("draw").hidden));
