@@ -62,7 +62,7 @@ h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.
 h2 { font-size: 1.75rem; letter-spacing: -.01em; margin-bottom: 10px; }
 h3 { font-size: 1.2rem; margin: 26px 0 8px; scroll-margin-top: 64px; }
 .feat h3 { margin-top: 0; }
-p { color: #c9ced5; margin-bottom: 14px; max-width: 46em; }
+p { color: #c9ced5; margin-bottom: 16px; max-width: 46em; }
 .eyebrow { font: 500 .78rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--green); margin: 0; }
 .lead { font-size: 1.15rem; color: var(--muted); }
 .note { color: var(--muted); font-size: .92rem; }
@@ -115,10 +115,10 @@ mark.hot { background: rgba(84, 222, 229, .18); }
 .keys td:first-child { white-space: nowrap; width: 46%; }
 .keys td:last-child { color: var(--muted); }
 
-.grid5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.grid5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
 .grid5 figure { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pair .fig { margin: 8px 0 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pair .fig { margin: 8px 0 16px; }
 
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; margin-top: 2px; }
 .seg button { font: 500 .86rem Inter, sans-serif; color: var(--muted); background: none; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
