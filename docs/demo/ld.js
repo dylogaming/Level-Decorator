@@ -123,6 +123,70 @@ function pieceXf(src, key, md, flip, turn) {
   return turned(xf, hinge, src, turn);
 }
 
+// ---------- Drawing (ld_core.fence_line / run_pieces): any mesh laid end to end along a drawn line, on flat ground ----------
+const FENCE_STRETCH = 0.10, RUN_MAX = 64;
+const lineEnds = md => { const s = md.basis.s; return [[0, s[1] / 2], [s[0], s[1] / 2]]; };  // a non-fence's ends (the demo kit has no fences)
+const lineSpan = md => { const [a, b] = lineEnds(md); return Math.hypot(b[0] - a[0], b[1] - a[1]); };
+// ld_core.fence_xf: start end on world point a, far end on b, stretched along its length to fit
+function lineXf(md, a, b) {
+  const { o, yaw } = md.basis, [[x0, y0], [x1, y1]] = lineEnds(md);
+  const ex = x1 - x0, ey = y1 - y0, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], flat = Math.hypot(dx, dy);
+  const run = Math.sqrt(Math.max(flat * flat + dz * dz - ey * ey, 1e-6)), k = run / ex;
+  const pitch = Math.asin(Math.max(-1, Math.min(1, dz / run))), skew = Math.atan2(ey, run * Math.cos(pitch));
+  const yw = Math.atan2(dy, dx) - skew, cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const Rw = [[cp * cy, cp * sy, sp], [-sy, cy, 0], [-sp * cy, -sp * sy, cp]];  // Unreal rotator (pitch, yaw): rows are its axes
+  const toC = rz(-yaw);
+  const f = local => { const c = mv(toC, sub(local, o)); return add(a, mv(Rw, [(c[0] - x0) * k, c[1] - y0, c[2]])); };
+  const L = f([0, 0, 0]), ax = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(e => sub(f(e), L));
+  const S = ax.map(len);
+  return { L, R: ax.map((v, i) => mul(v, 1 / S[i])), S };
+}
+// ld_core.fence_choice: (mesh, count, stretch) whose stretch is closest to none; the first mesh wins ties
+function lineChoice(mds, length) {
+  let best = null;
+  mds.forEach(m => {
+    const span = lineSpan(m);
+    if (span <= 1) return;
+    const n = Math.max(1, Math.round(length / span)), k = length / (n * span), over = Math.abs(k - 1) > FENCE_STRETCH ? 1 : 0;
+    if (!best || over < best.over || over === best.over && Math.abs(k - 1) < Math.abs(best.k - 1)) best = { m, n, k, over };
+  });
+  return best;
+}
+// ld_core.corner_reach: solid pieces at a corner reach on to its outside; a square corner butts
+function cornerReach(pts, segs) {
+  const out = segs.map(() => [0, 0]);
+  for (let i = 1; i < segs.length; i++) {
+    const c0 = segs[i - 1], c1 = segs[i];
+    if (!c0 || !c1) continue;
+    const a = pts[i - 1], p = pts[i], b = pts[i + 1];
+    const d = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
+    const turn = Math.abs(((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+    if (turn < Math.PI / 180 || turn > 150 * Math.PI / 180) continue;
+    const e = Math.max(c0.m.basis.s[1], c1.m.basis.s[1]) / 2 * Math.tan(turn / 2);
+    out[i - 1][1] = e;
+    out[i][0] = Math.abs(turn - Math.PI / 2) < Math.PI / 180 ? -e : e;
+  }
+  return out;
+}
+// ld_core.run_pieces on flat ground: [[md, xf]] along world points pts, each segment filled with the piece that fits best
+function runPieces(mds, pts) {
+  mds = mds.filter(m => lineSpan(m) > 1);
+  if (!mds.length) throw new Error("Pick a mesh");
+  const segs = pts.slice(1).map((b, i) => lineChoice(mds, Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1])));
+  const reach = cornerReach(pts, segs), out = [];
+  segs.forEach((c, i) => {
+    const a = pts[i], b = pts[i + 1], flat = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (!c || flat < 1e-6) return;
+    const u = [(b[0] - a[0]) / flat, (b[1] - a[1]) / flat, 0], [r0, r1] = reach[i];
+    const ps = [sub(a, mul(u, r0))];
+    for (let j = 1; j < c.n; j++) ps.push(add(a, mul(sub(b, a), j / c.n)));
+    ps.push(add(b, mul(u, r1)));
+    for (let j = 1; j < ps.length; j++) out.push([c.m, lineXf(c.m, ps[j - 1], ps[j])]);
+  });
+  return out;
+}
+const isXY = q => Array.isArray(q) && q.length === 2 && q.every(v => typeof v === "number" && isFinite(v) && Math.abs(v) < 1e7);
+
 // ---------- the prototype grid look (world aligned, like Unreal's MI_PrototypeGrid; a baked texture comes out flat) ----------
 let GRID_TEX = null;
 function gridTexture() {
@@ -179,6 +243,7 @@ export class Engine {
     this.rev = 0; this.waiters = [];
     this.keys = { ctrl: false, alt: false };
     this.preview = null; this.previewPick = null; this.lastRoll = null;
+    this.lines = new Map(); this.hidden = [];  // drawn lines: id -> {z, base, pieces}; built pieces hidden while a drag previews
     this.dots = new THREE.Group(); scene.add(this.dots);
     this.onChange = null;
   }
@@ -355,6 +420,84 @@ export class Engine {
     return { ok: true, name: p.label };
   }
 
+  // ---------- Drawing (ld_core.fence_line, _lay, top_map) ----------
+  unhideDrawn() {
+    for (const p of this.hidden) p.obj.visible = true;
+    this.hidden = [];
+  }
+  // preview or build [[md, xf]]; a build is one undo step and takes the place of replace's pieces; ln.pieces follows it
+  lay(pieces, base, preview, label, replace, ln) {
+    this.clearPreview();
+    this.previewPick = null;
+    if (preview) {
+      const g = new THREE.Group();
+      for (const [md, xf] of pieces) { const o = this.makeObject(md, "preview"); setMatrix(o, xf); g.add(o); }
+      this.preview = g;
+      this.scene.add(g);
+      if (this.onChange) this.onChange();
+      return { ok: true, count: pieces.length };
+    }
+    const before = this.sel.slice(), made = [];
+    this.commit(label, () => {
+      for (const p of replace) this.setAlive(p, false);
+      if (!made.length) for (const [md, xf] of pieces) {
+        const p = this.addPiece({ label: md.name, md, L: xf.L, R: xf.R, S: xf.S, tool: true, base, from: base });
+        this.spawned.push(p);
+        made.push(p);
+      } else for (const p of made) this.setAlive(p, true);
+      if (ln) ln.pieces = made;
+      if (made.length && this.settings.select_next) this.setSelection([made[made.length - 1]]); else this.setSelection(this.sel.filter(p => p.alive));
+    }, () => {
+      for (const p of made) this.setAlive(p, false);
+      for (const p of replace) this.setAlive(p, true);
+      if (ln) ln.pieces = replace;
+      this.setSelection(before.filter(p => p.alive));
+    });
+    return { ok: true, count: made.length };
+  }
+  fenceLine(pts, preview, line, hide) {
+    const ln = line != null ? this.lines.get(line) : null;
+    if (line != null && !ln) return { ok: false, error: "That line is gone" };
+    const old = ln ? ln.pieces.filter(p => p.alive) : [];
+    const src = ln ? null : this.source();
+    const z = ln ? ln.z : src ? src.loc[2] : 0;
+    let base = ln ? ln.base : src ? src.p : null;
+    if (base && (!base.alive || old.includes(base))) base = null;
+    if (preview && hide) {
+      for (const p of old) if (!this.hidden.includes(p)) { p.obj.visible = false; this.hidden.push(p); }
+    } else this.unhideDrawn();
+    if (pts.length < 2) {
+      if (preview) { this.clearPreview(); if (this.onChange) this.onChange(); return { ok: true, count: 0, line }; }
+      if (old.length) this.lay([], null, false, "Drawing", old, ln);
+      return { ok: true, count: 0, line };
+    }
+    let pieces;
+    try { pieces = runPieces(this.selectedMeshes(), pts.map(q => [q[0], q[1], z])); }
+    catch (e) { this.clearPreview(); if (this.onChange) this.onChange(); return { ok: false, error: e.message }; }
+    if (preview) return Object.assign(this.lay(pieces, base, true, "Drawing", []), { line });
+    let l = ln;
+    if (!l) { line = Math.max(0, ...this.lines.keys()) + 1; l = { z, base, pieces: [] }; this.lines.set(line, l); }
+    return Object.assign(this.lay(pieces, base, false, "Drawing", old, l), { line });
+  }
+  topMap(radius, center) {
+    const src = this.source();
+    const c = center || (src ? [src.p.L[0], src.p.L[1]] : [0, 0]);
+    if (radius <= 0) radius = src ? Math.max(1200, 3 * Math.max(src.size[0], src.size[1])) : 2000;
+    const boxes = [];
+    for (const p of this.pieces) {
+      if (!p.alive) continue;
+      const { min: a, max: b } = p.md;
+      const pts = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, y]) => add(p.L, mv(p.R, [x * p.S[0], y * p.S[1], a[2] * p.S[2]])));
+      const far = pts.map(q => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])));
+      if (Math.min(...far) > radius * 1.5 || Math.max(...far) > radius * 6) continue;  // off the map, or bigger than it
+      boxes.push({ p: pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]), fence: false, sel: !!(src && p === src.p) });
+      if (boxes.length >= 400) break;
+    }
+    const fm = this.selectedMeshes();
+    return { ok: true, center: c.map(v => Math.round(v * 10) / 10), radius, boxes, posts: [],
+      fences: fm.slice(0, 3).map(m => m.name), span: fm.length ? Math.round(lineSpan(fm[0]) * 100) / 100 : 0 };
+  }
+
   // ---------- Outliner ----------
   row(p, sel) {
     const up = this.baseOf(p);
@@ -500,7 +643,7 @@ export class Engine {
         if (!POINT_KEYS.includes(b.key) || typeof turn !== "number" || !isFinite(turn) || Math.abs(turn) > 360) return [400, { error: "bad key" }];
         return [200, this.place(b.key, path === "/api/preview", turn, !!b.flip)];
       }
-      if (path === "/api/clear") { this.clearPreview(); this.previewPick = null; if (this.onChange) this.onChange(); return [200, { ok: true }]; }
+      if (path === "/api/clear") { this.clearPreview(); this.unhideDrawn(); this.previewPick = null; if (this.onChange) this.onChange(); return [200, { ok: true }]; }
       if (path === "/api/option") return [200, this.setOption(b.key, (b.key === "radius" || b.key === "bounds_opacity") ? Number(b.value) : b.value)];
       if (path === "/api/pick") {
         if (!Array.isArray(b.paths) || !b.paths.every(p => this.kit.has(p))) return [200, { ok: false, error: "Mesh not found" }];
@@ -542,7 +685,20 @@ export class Engine {
       }
       if (["/api/ui", "/api/client", "/api/browse", "/api/browse_tool", "/api/folders", "/api/active"].includes(path)) return [200, { ok: true }];
       if (["/api/pivot", "/api/pivot_set", "/api/pivot_move"].includes(path)) return [200, { ok: false, error: "Pivot edits run in Unreal" }];
-      if (["/api/sequence", "/api/fence_line", "/api/close_gap", "/api/top_map"].includes(path)) return [200, { ok: false, error: "Drawing runs in Unreal" }];
+      if (path === "/api/fence_line") {
+        const pts = b.points, line = b.line == null ? null : b.line;
+        if (line !== null && !Number.isInteger(line) || typeof (b.hide || false) !== "boolean" || typeof (b.preview || false) !== "boolean") return [400, { error: "bad line" }];
+        if (!Array.isArray(pts) || pts.length < (line === null ? 2 : 0) || pts.length > RUN_MAX || !pts.every(isXY)) return [400, { error: "bad points" }];
+        return [200, this.fenceLine(pts, !!b.preview, line, !!b.hide)];
+      }
+      if (path === "/api/top_map") {
+        const r = b.radius == null ? 2000 : b.radius, cen = b.center == null ? null : b.center;
+        if (typeof r !== "number" || !isFinite(r)) return [400, { error: "bad radius" }];
+        if (cen !== null && !isXY(cen)) return [400, { error: "bad center" }];
+        return [200, this.topMap(r <= 0 ? 0 : Math.max(200, Math.min(20000, r)), cen)];
+      }
+      if (path === "/api/close_gap") return [200, { ok: false, error: "Pick two open ends" }];  // the demo kit has no fences
+      if (path === "/api/sequence") return [200, { ok: false, error: "Sequences run in Unreal" }];
       return [404, { error: "not found" }];
     } catch (e) {
       return [400, { error: e.message }];
