@@ -852,7 +852,8 @@ body.vh-set #c-asset .vcan { flex: none; height: var(--vh); min-height: 80px; }
 .ph.dbar { gap: 4px; }  /* 8px cut the mesh name at 420 wide */
 .dbar #d-info { flex: 1 1 0; }
 .dbar #d-len { flex: none; color: var(--k-dim); font-size: 12px; }
-#b-draw[aria-pressed="true"] { color: var(--k-on); }
+#b-draw[aria-pressed="true"], #d-snap[aria-pressed="true"] { color: var(--k-on); }
+#d-snap[aria-pressed="true"]:hover { background: var(--k-hover); }  /* lit while on: hover still shows */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 </style>
 </head>
@@ -943,7 +944,8 @@ setTimeout(function(){n.remove();document.open();document.write(x.responseText);
       </div>
       <div class="draw" id="draw" hidden>
         <div class="ph dbar"><h2>Drawing</h2><span class="dim" id="d-info"></span><span class="dim" id="d-len"></span>
-          <div class="dbtns"><button class="dv-btn ghost ib" id="d-undo" aria-label="Undo" title="Undo&#10;Ctrl+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+          <div class="dbtns"><button class="dv-btn ghost ib" id="d-snap" aria-pressed="true" aria-label="Snap" title="Snap&#10;Mesh ends, corners and grid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/></svg></button>
+          <button class="dv-btn ghost ib" id="d-undo" aria-label="Undo" title="Undo&#10;Ctrl+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
           <button class="dv-btn ghost ib" id="d-redo" aria-label="Redo" title="Redo&#10;Ctrl+Y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
           <button class="dv-btn ghost ib" id="d-close" aria-label="Close" title="Close&#10;Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
         <div class="dmap"><canvas id="d-can" aria-label="Map from above: each click builds to it, Esc lets go, Delete removes the hovered point, right drag pans, drag a box to pick open ends" tabindex="0"></canvas>
@@ -2912,6 +2914,7 @@ const Draw = (function () {
   let map = null, mouse = null, view = { x: 0, y: 0, s: 0.1 }, drag = null, hover = null, inFlight = false, again = false;
   let lines = [], cur = -1, armed = false, hist = [], hi = 0, queue = Promise.resolve();  // lines drawn while the map is open
   let sel = [];  // open ends picked with a box (world [x, y]); two of them: Close gap on the map (2026-12-10)
+  let snapOn = DP.get("d-snap", true) !== false;  // mesh ends, corners and the grid catch the pointer (2026-12-10, his ask)
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const dpr = () => window.devicePixelRatio || 1;
   const toScr = (x, y) => [can.width / 2 + (y - view.y) * view.s, can.height / 2 - (x - view.x) * view.s];  // X up, Y right, like UE's Top view
@@ -2996,13 +2999,18 @@ const Draw = (function () {
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       ctx.fillStyle = css("--k-text"); ctx.beginPath(); ctx.arc(b[0], b[1], 3 * d, 0, 7); ctx.fill();
     }
+    if (!armed && mouse && !drag && !hover) {  // where a click starts a line (snapped)
+      const b = toScr(mouse[0], mouse[1]);
+      ctx.strokeStyle = css("--k-text"); ctx.lineWidth = 1.5 * d; ctx.beginPath(); ctx.arc(b[0], b[1], 4 * d, 0, 7); ctx.stroke();
+    }
     gapBtn();
     const ghost = armed && mouse && pts.length && !drag ? dist(pts[pts.length - 1], mouse) : 0;
     $("d-len").textContent = pts.length > 1 || ghost ? ((len(pts) + ghost) / 100).toFixed(1) + " m" : "";
     $("d-undo").disabled = hi === 0;
     $("d-redo").disabled = hi >= hist.length;
   }
-  // Snapping: open fence ends and the line's first point catch the pointer; Shift keeps the line straight (45 degree steps
+  // Snapping: open fence ends and the line's first point catch the pointer, then (Snap on) mesh ends, middles and corners,
+  // then the grid; Shift keeps the line straight (45 degree steps
   // from the last segment, or from the fence it leaves) and its length to whole pieces, so nothing stretches
   function postAt(w, pts, skip) {
     const catchR = 10 * dpr() / view.s;
@@ -3016,10 +3024,23 @@ const Draw = (function () {
     const p = map && pts[0] && map.posts.find(q => dist(q, pts[0]) < 1);
     return p ? Math.atan2(p[3], p[2]) : 0;
   }
+  const gridStep = () => (view.s * 100 < 6 * dpr() ? 1000 : 100);  // the grid paint() draws
+  function meshAt(w) {  // the nearest mesh end, middle or corner the map lists, within reach; ends and middles win over
+    const catchR = 10 * dpr() / view.s;  // corners close by, since a wall drawn on from an end lines up with it
+    let best = null;
+    for (const q of map ? map.snaps || [] : []) { const g = dist(q, w) * (q[2] ? 1 : 2); if (g < catchR && (!best || g < best[0])) best = [g, q]; }
+    return best && [best[1][0], best[1][1]];
+  }
   function snap(w, e, pts, i) {  // w: where the pointer is; pts: the line; i: the index the point will have
     const post = postAt(w, pts, i);
     if (post) return [post[0], post[1]];
-    if (!e.shiftKey || i < 1) return w;
+    const m = snapOn && meshAt(w);
+    if (m) return m;
+    if (!e.shiftKey || i < 1) {
+      if (!snapOn) return w;
+      const g = gridStep();
+      return [Math.round(w[0] / g) * g, Math.round(w[1] / g) * g];
+    }
     const a = pts[i - 1], base = baseAngle(pts, i), step = Math.PI / 4;
     let r = dist(w, a);
     const t = base + Math.round((Math.atan2(w[1] - a[1], w[0] - a[0]) - base) / step) * step;
@@ -3119,7 +3140,10 @@ const Draw = (function () {
       const d = await api("/api/top_map", map ? { radius: Math.max(can.width, can.height) / (2 * view.s), center: [view.x, view.y] } : { radius: 0 });
       const first = !map;
       map = d;
-      if (first) { view.x = d.center[0]; view.y = d.center[1]; size(); view.s = Math.min(can.width, can.height) / (2 * d.radius); }
+      if (first) {
+        view.x = d.center[0]; view.y = d.center[1]; size(); view.s = Math.min(can.width, can.height) / (2 * d.radius);
+        lines = (d.lines || []).map(l => ({ id: l.id, pts: l.pts.map(q => [q[0], q[1]]) }));
+      }
       $("d-info").textContent = $("d-info").title = d.fences.length ? d.fences.join(", ") : "Pick a mesh";
       paint();
     } catch (e) { say(e.message); } finally { $("b-draw").classList.remove("busy"); }
@@ -3163,7 +3187,7 @@ const Draw = (function () {
     if (!drag) {
       hover = hit(e);
       const pts = P();
-      mouse = armed ? snap(w, e, pts, pts.length) : w;
+      mouse = snap(w, e, pts, armed ? pts.length : 0);
       can.style.cursor = hover ? (hover.kind === "rot" ? "grab" : "move") : "crosshair";
       paint();
       if (armed) preview();
@@ -3223,6 +3247,7 @@ const Draw = (function () {
         ln.pts = d0.orig;
         commit(d0.li, now);
       } else if (d0.i === ln.pts.length - 1) { armed = true; mouse = null; }  // a click on a line's last point draws on from it
+      else if (d0.i === 0 && ln.pts.length > 1) { commit(d0.li, ln.pts.slice().reverse()); armed = true; mouse = null; }  // or its first
     } else if (["move", "rot", "scale"].includes(d0.kind)) {
       const now = P().map(q => q.slice());
       lines[cur].pts = d0.orig;
@@ -3255,6 +3280,9 @@ const Draw = (function () {
     } else if (e.key === "Enter" && armed) { e.preventDefault(); letGo(); }
   });
   $("b-draw").addEventListener("click", () => open($("draw").hidden));
+  const showSnap = () => $("d-snap").setAttribute("aria-pressed", String(snapOn));
+  showSnap();
+  $("d-snap").addEventListener("click", () => { snapOn = !snapOn; DP.set("d-snap", snapOn); showSnap(); paint(); });
   $("d-undo").addEventListener("click", undo);
   $("d-redo").addEventListener("click", redo);
   $("d-close").addEventListener("click", () => open(false));

@@ -469,6 +469,7 @@ export class Engine {
     if (pts.length < 2) {
       if (preview) { this.clearPreview(); if (this.onChange) this.onChange(); return { ok: true, count: 0, line }; }
       if (old.length) this.lay([], null, false, "Drawing", old, ln);
+      if (ln) ln.pts = pts.map(q => q.slice());
       return { ok: true, count: 0, line };
     }
     let pieces;
@@ -477,13 +478,14 @@ export class Engine {
     if (preview) return Object.assign(this.lay(pieces, base, true, "Drawing", []), { line });
     let l = ln;
     if (!l) { line = Math.max(0, ...this.lines.keys()) + 1; l = { z, base, pieces: [] }; this.lines.set(line, l); }
+    l.pts = pts.map(q => q.slice());  // the map gets its lines back on reopen, to draw on from their ends
     return Object.assign(this.lay(pieces, base, false, "Drawing", old, l), { line });
   }
   topMap(radius, center) {
     const src = this.source();
     const c = center || (src ? [src.p.L[0], src.p.L[1]] : [0, 0]);
     if (radius <= 0) radius = src ? Math.max(1200, 3 * Math.max(src.size[0], src.size[1])) : 2000;
-    const boxes = [];
+    const boxes = [], snaps = [];
     for (const p of this.pieces) {
       if (!p.alive) continue;
       const { min: a, max: b } = p.md;
@@ -491,10 +493,16 @@ export class Engine {
       const far = pts.map(q => Math.max(Math.abs(q[0] - c[0]), Math.abs(q[1] - c[1])));
       if (Math.min(...far) > radius * 1.5 || Math.max(...far) > radius * 6) continue;  // off the map, or bigger than it
       boxes.push({ p: pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]), fence: false, sel: !!(src && p === src.p) });
+      // what a drawn point snaps to: its corners, and its ends and middle on the line Drawing lays
+      const { o, yaw, s } = p.md.basis, Ry = rz(yaw);
+      const mid = [0, s[0] / 2, s[0]].map(x => { const l = add(o, mv(Ry, [x, s[1] / 2, 0])); return add(p.L, mv(p.R, [l[0] * p.S[0], l[1] * p.S[1], l[2] * p.S[2]])); });
+      pts.forEach(q => snaps.push([Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, 0]));
+      mid.forEach(q => snaps.push([Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, 1]));  // 1: on the line Drawing lays
       if (boxes.length >= 400) break;
     }
     const fm = this.selectedMeshes();
-    return { ok: true, center: c.map(v => Math.round(v * 10) / 10), radius, boxes, posts: [],
+    const lines = [...this.lines].filter(([, l]) => l.pts && l.pieces.some(p => p.alive)).map(([id, l]) => ({ id, pts: l.pts }));
+    return { ok: true, center: c.map(v => Math.round(v * 10) / 10), radius, boxes, posts: [], snaps, lines,
       fences: fm.slice(0, 3).map(m => m.name), span: fm.length ? Math.round(lineSpan(fm[0]) * 100) / 100 : 0 };
   }
 
