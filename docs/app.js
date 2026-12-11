@@ -1,14 +1,8 @@
-// Red-box overlays. Box coords are image pixels, measured from the live panel (capture/docs_shots.py -> img/boxes.json).
-const SIZE = [910, 768];
-const BOXES = {
-  views: [176, 33, 349, 61],
-  actor: [17, 65, 261, 319],
-  asset: [265, 65, 508, 319],
-  tiles: [17, 373, 508, 441],
-  pgear: [480, 341, 508, 369],
-  outliner: [534, 33, 893, 374],
-  meshes: [534, 389, 893, 751],
-};
+// Red-box overlays. Box coords are image pixels, measured from the live panel with each panel.png shot
+// (capture/docs_shots.py writes img/boxes.json and img/boxes.js together, so the boxes always match the picture).
+if (!window.LD_BOXES) throw new Error("img/boxes.js missing: rerun capture/docs_shots.py panel");
+const SIZE = window.LD_BOXES.panel.size;
+const BOXES = window.LD_BOXES.panel.boxes;
 const FIGS = {
   run: { size: [1000, 448], boxes: { euw: [524, 110, 639, 293], runitem: [640, 148, 985, 171] } },
   panel: ["views", "actor", "asset", "tiles", "pgear", "outliner", "meshes"],
