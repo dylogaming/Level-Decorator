@@ -89,7 +89,8 @@
       const c = box.getCenter(new V3()), size = box.getSize(new V3()).length() || 1;
       st.scale = size; st.pivot.copy(c);
       basis();
-      cam.position.copy(c).addScaledVector(fwd, -size * 1.3);
+      // a pane taller than wide sees less sideways than up and down: back off by 1/aspect so the box fits its width too
+      cam.position.copy(c).addScaledVector(fwd, -size * 1.3 * Math.max(1, 1 / (cam.aspect || 1)));
       cam.lookAt(c); fromCam(); changed();
     }
     function update(dt) {

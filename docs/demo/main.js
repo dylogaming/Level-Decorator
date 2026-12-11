@@ -107,25 +107,25 @@ addEventListener("keydown", e => {
   }
 });
 
-// panel width: drag the grip, double-click resets
+// panel height: drag the grip, double-click resets
 const app = document.getElementById("app"), grip = document.getElementById("grip");
-// the width is stored as a share of the window (0 to 1), so it keeps its look at any window size
-const MIN_PW = 340, clampPw = px => Math.max(MIN_PW, Math.min(innerWidth - 320, px));
-const showShare = f => app.style.setProperty("--pw", Math.round(clampPw(f * innerWidth)) + "px");
-const setPw = px => { const f = clampPw(px) / innerWidth; showShare(f); if (window.DP) DP.set("pws", Math.round(f * 1000) / 1000); };
-const savedShare = () => { const f = window.DP ? DP.get("pws", 0) : 0; return typeof f === "number" && f > 0 && f < 1 ? f : 0; };
+// the height is stored as a share of the window (0 to 1), so it keeps its look at any window size
+const MIN_PH = 380, clampPh = px => Math.max(MIN_PH, Math.min(innerHeight - 240, px));
+const showShare = f => app.style.setProperty("--ph", Math.round(clampPh(f * innerHeight)) + "px");
+const setPh = px => { const f = clampPh(px) / innerHeight; showShare(f); if (window.DP) DP.set("phs", Math.round(f * 1000) / 1000); };
+const savedShare = () => { const f = window.DP ? DP.get("phs", 0) : 0; return typeof f === "number" && f > 0 && f < 1 ? f : 0; };
 if (savedShare()) showShare(savedShare());
 addEventListener("resize", () => { if (savedShare()) showShare(savedShare()); });
 grip.addEventListener("pointerdown", e => {
   grip.setPointerCapture(e.pointerId);
   document.body.classList.add("sizing");
-  const off = e.clientX - grip.getBoundingClientRect().left;  // the grip stays under the cursor where it was grabbed
-  const move = ev => setPw(innerWidth - grip.offsetWidth - (ev.clientX - off));
+  const off = e.clientY - grip.getBoundingClientRect().top;  // the grip stays under the cursor where it was grabbed
+  const move = ev => setPh(innerHeight - grip.offsetHeight - (ev.clientY - off));
   const up = () => { grip.removeEventListener("pointermove", move); document.body.classList.remove("sizing"); };
   grip.addEventListener("pointermove", move);
   grip.addEventListener("pointerup", up, { once: true });
 });
-grip.addEventListener("dblclick", () => { app.style.removeProperty("--pw"); if (window.DP) DP.set("pws", 0); });
+grip.addEventListener("dblclick", () => { app.style.removeProperty("--ph"); if (window.DP) DP.set("phs", 0); });
 
 const clock = new THREE.Clock();
 function loop() {
