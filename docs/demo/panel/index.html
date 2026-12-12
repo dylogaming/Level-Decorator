@@ -2458,7 +2458,7 @@ async function poll() {
     else if (s.ui !== uiStamp) { location.reload(); return; }
     state = s;
     const sig = JSON.stringify(s);
-    if (sig !== lastSig) { lastSig = sig; render(); }
+    if (sig !== lastSig) { lastSig = sig; render(); Draw.refresh(); }
     requestAnimationFrame(introDone);
     const mt = $("msg").textContent;
     if (mt === "editor busy" || (pollErr && mt === pollErr)) say("");
@@ -3147,12 +3147,15 @@ const Draw = (function () {
     hover = null;
     commit(li, pts);
   }
+  let loads = 0;
   async function load() {
+    const n = ++loads;
     $("b-draw").classList.add("busy");
     try {
       // first open: the editor fits the selected actor; after that the map keeps its own view, so a build selecting the
       // new piece does not drop the pieces around it (2026-12-10)
       const d = await api("/api/top_map", map ? { radius: Math.max(can.width, can.height) / (2 * view.s), center: [view.x, view.y] } : { radius: 0 });
+      if (n !== loads) return;  // a newer read is on its way
       const first = !map;
       map = d;
       if (first) {
@@ -3161,8 +3164,9 @@ const Draw = (function () {
       }
       $("d-info").textContent = $("d-info").title = d.fences.length ? d.fences.join(", ") : "Pick a mesh";
       paint();
-    } catch (e) { say(e.message); } finally { $("b-draw").classList.remove("busy"); }
+    } catch (e) { say(e.message); } finally { if (n === loads) $("b-draw").classList.remove("busy"); }
   }
+  function refresh() { if (!$("draw").hidden) load(); }  // the level's selection changed: the map shows it (2026-12-11, his report)
   function open(on) {
     $("draw").hidden = !on;
     $("draw").parentElement.querySelector(".ph").style.visibility = on ? "hidden" : "";  // its header sits under the map's: not tabbable
@@ -3344,7 +3348,7 @@ const Draw = (function () {
   // points, span and client() (world -> page px) are read by the demo recorder and its checks
   const client = (x, y) => { const s = toScr(x, y), r = can.getBoundingClientRect(), k = can.width / r.width; return [r.left + s[0] / k, r.top + s[1] / k]; };
   const knob = () => { const b = box(); if (!b) return null; const r = can.getBoundingClientRect(), k = can.width / r.width; return [r.left + b.rot[0] / k, r.top + b.rot[1] / k]; };
-  return { open, points: () => P().map(q => q.slice()), lines: () => lines.map(l => ({ id: l.id, pts: l.pts.map(q => q.slice()) })),
+  return { open, refresh, picks: () => (map ? map.boxes : []).filter(b => b.sel).map(b => b.p), points: () => P().map(q => q.slice()), lines: () => lines.map(l => ({ id: l.id, pts: l.pts.map(q => q.slice()) })),
            armed: () => armed, picked: () => cur, idle: () => queue, span: () => map && map.span, client, knob, sel: () => sel.map(q => q.slice()),
            ends: () => (map ? map.posts : []).map(q => [q[0], q[1]]) };
 })();
