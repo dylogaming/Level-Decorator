@@ -1021,6 +1021,7 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
 //   F: focus the frame box    No pointer lock (WebView2 shows an Esc overlay with it).
 // Use: const vp = DyloViewport.attach(canvas, camera, { focusBox: () => THREE.Box3, onChange, orbit });
 //      orbit: true makes plain LMB drag orbit the pivot (asset-preview style, like UE's mesh and anim editors).
+//      lmb: false leaves plain LMB drag to the app (a selection box); Alt+LMB still orbits, LMB+RMB still pans.
 //      panK: () => world units per pixel, for a pan that stays under the cursor (default scale * 0.002).
 //      call vp.update(dtSeconds) each frame.
 // DyloViewport.spacePlay(toggleFn): Space toggles playback anywhere in the app unless typing.
@@ -1080,7 +1081,7 @@ console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated 
         st.pivot.addScaledVector(rgt, -dx * k).addScaledVector(up, dy * k); changed();
       } else if (R) {
         st.yaw -= dx * 0.004; st.pitch -= dy * 0.004; apply();
-      } else if (L) {
+      } else if (L && opts.lmb !== false) {
         st.yaw -= dx * 0.004;
         cam.position.addScaledVector(tmp.set(Math.sin(st.yaw), 0, Math.cos(st.yaw)), -dy * k * 2); apply();
       }
@@ -3129,20 +3130,25 @@ const Draw = (function () {
     hi = hist.length;
     apply(lines[li], pts);
   }
+  // One point alone builds nothing, so it stays on the map only while drawing from it: undo and redo step past it (2026-12-12, his report)
   function undo() {
     if (!hi) return;
-    const h = hist[--hi];
+    let h = hist[--hi];
     armed = armed && h.li === cur && h.before.length > 0;  // undoing points while drawing keeps drawing
+    while (!armed && h.before.length === 1 && hi && hist[hi - 1].li === h.li) h = hist[--hi];
     cur = h.li; apply(lines[h.li], h.before);
   }
   function redo() {
     if (hi >= hist.length) return;
-    const h = hist[hi++];
+    let h = hist[hi++];
     armed = armed && h.li === cur;
+    while (!armed && h.after.length === 1 && hi < hist.length && hist[hi].li === h.li) h = hist[hi++];
+    if (h.after.length === 1) armed = true;  // only its first point to bring back: draw on from it
     cur = h.li; apply(lines[h.li], h.after);
   }
   function delPoint(li, i) {
-    const pts = lines[li].pts.filter((_, k) => k !== i);
+    let pts = lines[li].pts.filter((_, k) => k !== i);
+    if (pts.length === 1 && !(li === cur && armed)) pts = [];
     if (li === cur && armed && !pts.length) armed = false;
     hover = null;
     commit(li, pts);
@@ -3175,10 +3181,14 @@ const Draw = (function () {
     if (on) { map = null; mouse = null; load(); can.focus(); }
     else { gapBtn(); api("/api/clear", {}).catch(e => say(e.message)); }
   }
-  function letGo() {  // a new line left at one point goes away (one undo step brings it back) (2026-12-11, his ask)
+  function letGo() {  // a line left at one point goes away (2026-12-11, his ask); undo then brings what was there before that point
     const ln = lines[cur];
     armed = false; mouse = null;
-    if (ln && ln.id == null && ln.pts.length === 1) commit(cur, []);
+    if (ln && ln.pts.length === 1) {
+      let k = hi;
+      while (k && hist[k - 1].li === cur && hist[k - 1].after.length === 1) k--;
+      if (hist[k] && !hist[k].before.length) { hi = k; apply(ln, []); } else commit(cur, []);
+    }
     paint(); preview();
   }
   can.addEventListener("pointerdown", e => {
